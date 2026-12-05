@@ -5,9 +5,9 @@
     "repository": "smanx/deepseek-harness",
     "tag": "devtools-0.2.2-rc.5",
     "mode": "version",
-    "digest": "sha256:1fa7e036c8a2c606aafaf6f3ad6c48d2481b782c15a9a69f48a9966e678dbc63",
-    "fingerprint": "5bb36d8de5d439c8492776b1942a1739c0b3c42dfb9409b26c770b682e1b1f0c",
-    "last_updated": "2026-12-03T19:50:58.45081Z",
+    "digest": "sha256:000956675abe599c6b146df7f2aeb3843b6504fc1018bcb2aec2588e7a52ec0d",
+    "fingerprint": "6820572a23b61cf578d61f7e685ffee6b716139c22900f2557cbb763efdce6df",
+    "last_updated": "2026-12-05T01:07:12.542829Z",
     "app_version": "0.2.2-rc.5"
   },
   "release": {
@@ -16,14 +16,14 @@
     "assets": [
       {
         "name": "dsh-devtools-0.2.2-rc.5-linux-amd64.tar.gz",
-        "size": 619668666
+        "size": 618444481
       },
       {
         "name": "dsh-devtools-0.2.2-rc.5-linux-arm64.tar.gz",
-        "size": 607221255
+        "size": 605830215
       }
     ],
-    "published_at": "2026-12-04T05:57:45Z"
+    "published_at": "2026-12-05T04:20:09Z"
   },
-  "checked_at": "2026-12-04T05:57:45Z"
+  "checked_at": "2026-12-05T04:20:09Z"
 }
