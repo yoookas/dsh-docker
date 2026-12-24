@@ -3,27 +3,27 @@
   "description": "由 CI 自动维护：记录最近一次成功发布对应的上游指纹",
   "upstream": {
     "repository": "smanx/deepseek-harness",
-    "tag": "devtools-0.3.0-rc.4",
+    "tag": "devtools-0.3.0-rc.5",
     "mode": "version",
-    "digest": "sha256:00bf7a86bc65b343758f328d8dd8ce96c700b62a1fbe9f1bb7c12afb3ae550db",
-    "fingerprint": "147fe74de5f300772d7d9851a4274940ed9376888fd85e754bc0ac0f5b801493",
-    "last_updated": "2026-12-22T23:07:04.673872Z",
-    "app_version": "0.3.0-rc.4"
+    "digest": "sha256:4698dd6a72f4141b3f73a845b084e54f64d47a91d8d8678169facdfba0fbe378",
+    "fingerprint": "ad965be68cb36e3468114cea29b9f3519d43c9048693eebd21e78d4716bd7e4a",
+    "last_updated": "2026-12-23T22:56:16.183741Z",
+    "app_version": "0.3.0-rc.5"
   },
   "release": {
-    "tag": "devtools-0.3.0-rc.4",
-    "url": "https://github.com/yoookas/dsh-docker/releases/tag/devtools-0.3.0-rc.4",
+    "tag": "devtools-0.3.0-rc.5",
+    "url": "https://github.com/yoookas/dsh-docker/releases/tag/devtools-0.3.0-rc.5",
     "assets": [
       {
-        "name": "dsh-devtools-0.3.0-rc.4-linux-amd64.tar.gz",
-        "size": 625525315
+        "name": "dsh-devtools-0.3.0-rc.5-linux-amd64.tar.gz",
+        "size": 625527695
       },
       {
-        "name": "dsh-devtools-0.3.0-rc.4-linux-arm64.tar.gz",
-        "size": 608887477
+        "name": "dsh-devtools-0.3.0-rc.5-linux-arm64.tar.gz",
+        "size": 608878426
       }
     ],
-    "published_at": "2026-12-23T02:15:30Z"
+    "published_at": "2026-12-24T03:15:46Z"
   },
-  "checked_at": "2026-12-23T02:15:30Z"
+  "checked_at": "2026-12-24T03:15:46Z"
 }
