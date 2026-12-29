@@ -46,8 +46,8 @@ Upgrading: `docker load` the new tarball, then `docker compose up -d --force-rec
 | `./ssh` | `/etc/ssh` | host keys + sshd config; generated on first start, fingerprint stays stable |
 | `./go` | `/root/go` | `GOPATH`: module cache (`pkg/mod`) + `go install` binaries (`bin`); survives recreation |
 | `./go-cache` | `/root/.cache/go-build` | Go build cache (`GOCACHE`); can grow to a few GB, safe to delete (only slower rebuilds) |
-| `./cargo-cache/registry` | `/usr/local/cargo/registry` | Cargo crate cache; survives container recreation |
-| `./cargo-cache/git` | `/usr/local/cargo/git` | Cargo git dependency cache |
+| `./cargo-cache/registry` | `/root/.cargo/registry` | Cargo crate cache; survives container recreation |
+| `./cargo-cache/git` | `/root/.cargo/git` | Cargo git dependency cache |
 
 ## Bundled tools
 
@@ -57,7 +57,7 @@ upstream `.build-variants` — **no Go**); this image adds:
 | Tool | Version | Notes |
 | --- | --- | --- |
 | `go` / `gofmt` | `1.26.11` (`ARG GO_VERSION`, one line to bump) | added here: official tarball into `/usr/local/go`, symlinked onto `PATH` |
-| `cargo` / `rustc` / `rustup` | `stable` (`ARG RUST_VERSION`, or pin a version) | added here: via rustup into `/usr/local/cargo`, `/usr/local/rustup`, symlinked onto `PATH`; with `rustfmt` and `clippy` |
+| `cargo` / `rustc` / `rustup` | `stable` (`ARG RUST_VERSION`, or pin a version) | added here: via rustup into `/root/.cargo`, `/root/.rustup`, symlinked onto `PATH`; with `rustfmt` and `clippy` |
 | `sshd` | distro repo | added here: OpenSSH Server, root login via password or public key |
 | `gh` | latest stable at build time | added here: GitHub CLI, authenticated with `GH_TOKEN` |
 | `tini` | distro repo | added here: PID 1, reaps orphans |
@@ -68,7 +68,7 @@ is a single `ARG GO_VERSION` change in the Dockerfile.
 
 Rust is installed via rustup (default mirror rsproxy.cn; override with `RUSTUP_DIST_SERVER` /
 `RUSTUP_UPDATE_ROOT`), with `rustfmt` and `clippy`; the Cargo mirror is written to
-`/usr/local/cargo/config.toml` (rsproxy sparse). Bump Rust via `ARG RUST_VERSION`, or pin a version with
+`/root/.cargo/config.toml` (rsproxy sparse). Bump Rust via `ARG RUST_VERSION`, or pin a version with
 `--build-arg RUST_VERSION=1.101.0`.
 
 `go install` binaries land in `/root/go/bin` (on `PATH`); compose mounts `./go` at `/root/go` and
@@ -87,8 +87,8 @@ not mounted — they revert to defaults after recreation.
 | `GH_TOKEN` | – | token for the bundled `gh` |
 | `GOPROXY` | `https://goproxy.cn,direct` | Go module proxy (default set by compose; override in `.env`, or use `direct`) |
 | `GOPRIVATE` | – | private modules (comma-separated); skip the proxy and checksum DB |
-| `CARGO_HOME` | `/usr/local/cargo` | Cargo cache and binaries (fixed by the image) |
-| `RUSTUP_HOME` | `/usr/local/rustup` | rustup toolchain dir (fixed by the image) |
+| `CARGO_HOME` | `/root/.cargo` | Cargo cache and binaries (fixed by the image) |
+| `RUSTUP_HOME` | `/root/.rustup` | rustup toolchain dir (fixed by the image) |
 
 Upstream variables (`PROXY_USERNAME`, `PROXY_PASSWORD`, `DSH_PORT`, …) keep working.
 

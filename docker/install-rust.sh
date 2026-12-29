@@ -23,8 +23,8 @@ case "$(uname -m)" in
     ;;
 esac
 
-export RUSTUP_HOME="${RUSTUP_HOME:-/usr/local/rustup}"
-export CARGO_HOME="${CARGO_HOME:-/usr/local/cargo}"
+export RUSTUP_HOME="${RUSTUP_HOME:-/root/.rustup}"
+export CARGO_HOME="${CARGO_HOME:-/root/.cargo}"
 export RUSTUP_DIST_SERVER RUSTUP_UPDATE_ROOT
 
 log "目标版本：${RUST_VERSION}（${triple}）"

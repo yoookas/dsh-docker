@@ -107,9 +107,9 @@ ENV SSH_ENABLED=true \
     SSH_PASSWORD_AUTHENTICATION=auto \
     DSH_APP_ENABLED=true \
     GOPATH=/root/go \
-    CARGO_HOME=/usr/local/cargo \
-    RUSTUP_HOME=/usr/local/rustup \
-    PATH=/usr/local/go/bin:/root/go/bin:/usr/local/cargo/bin:${PATH}
+    CARGO_HOME=/root/.cargo \
+    RUSTUP_HOME=/root/.rustup \
+    PATH=/usr/local/go/bin:/root/go/bin:/root/.cargo/bin:${PATH}
 
 # 22 = sshd；3080 由上游 EXPOSE 声明并自动继承
 EXPOSE 22

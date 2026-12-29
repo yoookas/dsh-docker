@@ -51,10 +51,9 @@ services:
       # Go 的编译缓存（GOCACHE）：不挂的话每次重建都要全量重编译，可长到几 GB，
       # 删掉只是下次编译变慢，不会坏。
       - ./go-cache:/root/.cache/go-build
-      # Cargo 缓存：挂整个 CARGO_HOME（bin 是镜像里装的，空目录会盖住它！），
-      # 所以这里挂 registry / git 两个子目录，而不是整个目录。
-      - ./cargo-cache/registry:/usr/local/cargo/registry
-      - ./cargo-cache/git:/usr/local/cargo/git
+      # Cargo 的 registry/git 缓存（装在 /root/.cargo 下，sshd 会话也能直接用 rustup 默认路径）。
+      - ./cargo-cache/registry:/root/.cargo/registry
+      - ./cargo-cache/git:/root/.cargo/git
     healthcheck:
       test: ["CMD", "/usr/local/bin/dsh-healthcheck.sh"]
       interval: 30s
