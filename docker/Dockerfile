@@ -3,7 +3,7 @@
 # dsh
 # ────────────────────
 # 在官方第三方镜像 smanx/deepseek-harness 之上：
-#   * 加装 OpenSSH Server、gh 与 Go 工具链（上游 devtools 变体不含 Go）。
+#   * 加装 OpenSSH Server、gh、Go 与 Rust 工具链（上游 devtools 变体不含 Go/Rust）。
 # root 密码由环境变量 SSH_ROOT_PASSWORD 在容器启动时注入（不打进镜像层）。
 #
 # 跟踪的上游变体：devtools-<版本>（自带 git/vim/python3/pnpm/uv/build-essential 等，适合 SSH 进去干活）
@@ -25,6 +25,8 @@ FROM ${BASE_IMAGE}
 
 # Go 工具链版本：升级只改这一行
 ARG GO_VERSION=1.26.11
+# Rust 工具链版本：stable 表示跟最新稳定版（也可写具体版本，如 1.101.0）
+ARG RUST_VERSION=stable
 
 # 重新声明，供 LABEL / ENV 使用
 ARG BASE_IMAGE
@@ -34,7 +36,7 @@ ARG BUILD_DATE=unknown
 ARG UPSTREAM_VERSION=unknown
 
 LABEL org.opencontainers.image.title="dsh" \
-      org.opencontainers.image.description="DeepSeek Harness + OpenSSH Server + Go（已在 PATH）；root 密码通过环境变量 SSH_ROOT_PASSWORD 注入" \
+      org.opencontainers.image.description="DeepSeek Harness + OpenSSH + Go + Rust；root 密码通过环境变量 SSH_ROOT_PASSWORD 注入" \
       org.opencontainers.image.source="${SOURCE_URL}" \
       org.opencontainers.image.base.name="${BASE_IMAGE}" \
       org.opencontainers.image.revision="${BUILD_REVISION}" \
@@ -65,7 +67,20 @@ COPY docker/install-go.sh /usr/local/bin/dsh-install-go.sh
 RUN chmod 0755 /usr/local/bin/dsh-install-go.sh \
  && GO_VERSION="${GO_VERSION}" /usr/local/bin/dsh-install-go.sh
 
-# ── 4. 启动脚本 / 健康检查 / 上游入口桥接 ──────────────────────────────
+# ── 4. Rust 工具链（上游 devtools 变体不含 Rust，用 rustup 装）─────────
+# 默认走国内镜像 rsproxy.cn；要官方源：
+#   --build-arg RUSTUP_DIST_SERVER=https://static.rust-lang.org \
+#   --build-arg RUSTUP_UPDATE_ROOT=https://static.rust-lang.org/rustup
+ARG RUSTUP_DIST_SERVER=https://rsproxy.cn
+ARG RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
+COPY docker/install-rust.sh /usr/local/bin/dsh-install-rust.sh
+RUN chmod 0755 /usr/local/bin/dsh-install-rust.sh \
+ && RUST_VERSION="${RUST_VERSION}" \
+    RUSTUP_DIST_SERVER="${RUSTUP_DIST_SERVER}" \
+    RUSTUP_UPDATE_ROOT="${RUSTUP_UPDATE_ROOT}" \
+    /usr/local/bin/dsh-install-rust.sh
+
+# ── 5. 启动脚本 / 健康检查 / 上游入口桥接 ──────────────────────────────
 COPY docker/entrypoint.sh /usr/local/bin/dsh-entrypoint.sh
 COPY docker/healthcheck.sh /usr/local/bin/dsh-healthcheck.sh
 COPY docker/upstream-launch.sh /usr/local/bin/dsh-upstream-launch.sh
@@ -73,7 +88,7 @@ RUN chmod 0755 /usr/local/bin/dsh-entrypoint.sh \
                 /usr/local/bin/dsh-healthcheck.sh \
                 /usr/local/bin/dsh-upstream-launch.sh
 
-# ── 5. 清理构建期残留（apt 缓存 / 文档 / man）──────────────────────────
+# ── 6. 清理构建期残留（apt 缓存 / 文档 / man）──────────────────────────
 # 这些文件运行期用不到，但会让镜像白白大几十 MB
 RUN rm -rf /var/lib/apt/lists/* \
            /var/cache/apt/archives/*.deb \
@@ -83,7 +98,7 @@ RUN rm -rf /var/lib/apt/lists/* \
            /tmp/* \
            /var/tmp/* 2>/dev/null || true
 
-# ── 6. 运行参数默认值（均可在 docker run -e 覆盖）──────────────────────
+# ── 7. 运行参数默认值（均可在 docker run -e 覆盖）──────────────────────
 # 不写死 GOROOT：go 会自己从可执行文件路径推断；这里只补 PATH 和 GOPATH。
 ENV SSH_ENABLED=true \
     SSH_PORT=22 \
@@ -92,7 +107,9 @@ ENV SSH_ENABLED=true \
     SSH_PASSWORD_AUTHENTICATION=auto \
     DSH_APP_ENABLED=true \
     GOPATH=/root/go \
-    PATH=/usr/local/go/bin:/root/go/bin:${PATH}
+    CARGO_HOME=/usr/local/cargo \
+    RUSTUP_HOME=/usr/local/rustup \
+    PATH=/usr/local/go/bin:/root/go/bin:/usr/local/cargo/bin:${PATH}
 
 # 22 = sshd；3080 由上游 EXPOSE 声明并自动继承
 EXPOSE 22

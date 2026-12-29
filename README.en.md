@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/github/license/yoookas/dsh-docker)
 
 A derivative of [`smanx/deepseek-harness`](https://hub.docker.com/r/smanx/deepseek-harness/tags):
-adds **OpenSSH Server**, **gh** and a **Go 1.26.11** toolchain on top of the `devtools-<version>`
+adds **OpenSSH Server**, **gh**, **Go 1.26.11** and **Rust (stable)** toolchains on top of the `devtools-<version>`
 variant, with the root password injected from an environment variable.
 
 Every hour the repo checks upstream, and on a new version it builds, smoke-tests and publishes
@@ -14,7 +14,7 @@ a tarball to GitHub Releases (tags mirror upstream).
 ## Quick start
 
 Deployment is [Docker Compose](examples/docker-compose.yml); the `dsh-data` / `workspaces` / `ssh` / `go` /
-`go-cache` directories are created automatically.
+`go-cache` / `cargo-cache` directories are created automatically.
 
 ```bash
 # 1. Load the image tarball (pick your arch: arm64 / amd64)
@@ -46,6 +46,8 @@ Upgrading: `docker load` the new tarball, then `docker compose up -d --force-rec
 | `./ssh` | `/etc/ssh` | host keys + sshd config; generated on first start, fingerprint stays stable |
 | `./go` | `/root/go` | `GOPATH`: module cache (`pkg/mod`) + `go install` binaries (`bin`); survives recreation |
 | `./go-cache` | `/root/.cache/go-build` | Go build cache (`GOCACHE`); can grow to a few GB, safe to delete (only slower rebuilds) |
+| `./cargo-cache/registry` | `/usr/local/cargo/registry` | Cargo crate cache; survives container recreation |
+| `./cargo-cache/git` | `/usr/local/cargo/git` | Cargo git dependency cache |
 
 ## Bundled tools
 
@@ -55,6 +57,7 @@ upstream `.build-variants` — **no Go**); this image adds:
 | Tool | Version | Notes |
 | --- | --- | --- |
 | `go` / `gofmt` | `1.26.11` (`ARG GO_VERSION`, one line to bump) | added here: official tarball into `/usr/local/go`, symlinked onto `PATH` |
+| `cargo` / `rustc` / `rustup` | `stable` (`ARG RUST_VERSION`, or pin a version) | added here: via rustup into `/usr/local/cargo`, `/usr/local/rustup`, symlinked onto `PATH`; with `rustfmt` and `clippy` |
 | `sshd` | distro repo | added here: OpenSSH Server, root login via password or public key |
 | `gh` | latest stable at build time | added here: GitHub CLI, authenticated with `GH_TOKEN` |
 | `tini` | distro repo | added here: PID 1, reaps orphans |
@@ -62,6 +65,11 @@ upstream `.build-variants` — **no Go**); this image adds:
 The build downloads the official tarball (~70 MB), verifies it against the sha256 in go.dev's download
 manifest, and asserts `go version` afterwards; a failed download or checksum fails the build. Bumping Go
 is a single `ARG GO_VERSION` change in the Dockerfile.
+
+Rust is installed via rustup (default mirror rsproxy.cn; override with `RUSTUP_DIST_SERVER` /
+`RUSTUP_UPDATE_ROOT`), with `rustfmt` and `clippy`; the Cargo mirror is written to
+`/usr/local/cargo/config.toml` (rsproxy sparse). Bump Rust via `ARG RUST_VERSION`, or pin a version with
+`--build-arg RUST_VERSION=1.101.0`.
 
 `go install` binaries land in `/root/go/bin` (on `PATH`); compose mounts `./go` at `/root/go` and
 `./go-cache` at `/root/.cache/go-build`, so the module cache, those binaries and the build cache all
@@ -79,6 +87,8 @@ not mounted — they revert to defaults after recreation.
 | `GH_TOKEN` | – | token for the bundled `gh` |
 | `GOPROXY` | `https://goproxy.cn,direct` | Go module proxy (default set by compose; override in `.env`, or use `direct`) |
 | `GOPRIVATE` | – | private modules (comma-separated); skip the proxy and checksum DB |
+| `CARGO_HOME` | `/usr/local/cargo` | Cargo cache and binaries (fixed by the image) |
+| `RUSTUP_HOME` | `/usr/local/rustup` | rustup toolchain dir (fixed by the image) |
 
 Upstream variables (`PROXY_USERNAME`, `PROXY_PASSWORD`, `DSH_PORT`, …) keep working.
 
