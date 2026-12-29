@@ -81,7 +81,7 @@ docker run --rm --entrypoint sh "$IMAGE" -c '
   cargo new --bin --name smoke --vcs none "$rtmp/app" || { echo "cargo new 失败"; exit 1; }
   cd "$rtmp/app"
   cargo build --quiet || { echo "cargo build 失败"; exit 1; }
-  ./target/debug/smoke | grep -qx 'Hello, world!' || { echo "smoke 二进制输出不符"; exit 1; }
+  ./target/debug/smoke | grep -qx "Hello, world!" || { echo "smoke 二进制输出不符"; exit 1; }
   rm -rf "$rtmp"
   echo "cargo build 正常"
 ' || fail '镜像内置工具检查失败'
