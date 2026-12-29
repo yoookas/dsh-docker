@@ -64,8 +64,17 @@ fetch "${RUSTUP_UPDATE_ROOT}/dist/${triple}/rustup-init" "$init" \
 chmod +x "$init"
 
 # ── 安装：--no-modify-path，PATH 由 Dockerfile 管 ──────────────────────
-"$init" -y --no-modify-path --default-toolchain "${RUST_VERSION}" --profile minimal \
-  || { echo '[install-rust] 错误：rustup 安装失败' >&2; exit 1; }
+# rustup 下载有连接重置，重试几次（镜像站偶发抖动）；成功后不再重试
+ok=0
+for attempt in 1 2 3; do
+  if "$init" -y --no-modify-path --default-toolchain "${RUST_VERSION}" --profile minimal; then
+    ok=1
+    break
+  fi
+  log "rustup 安装失败（第 ${attempt} 次），10 秒后重试"
+  sleep 10
+done
+[ "$ok" = 1 ] || { echo '[install-rust] 错误：rustup 安装失败' >&2; exit 1; }
 
 # 常用组件：格式化（rustfmt）与 lint（clippy）
 "${CARGO_HOME}/bin/rustup" component add rustfmt clippy \
