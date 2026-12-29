@@ -27,6 +27,8 @@ FROM ${BASE_IMAGE}
 ARG GO_VERSION=1.26.11
 # Rust 工具链版本：stable 表示跟最新稳定版（也可写具体版本，如 1.101.0）
 ARG RUST_VERSION=stable
+# 设为 1 则不写 Cargo 国内镜像配置（默认写入 rsproxy.cn）
+ARG CARGO_MIRROR_OFF=
 
 # 重新声明，供 LABEL / ENV 使用
 ARG BASE_IMAGE
@@ -78,6 +80,7 @@ RUN chmod 0755 /usr/local/bin/dsh-install-rust.sh \
  && RUST_VERSION="${RUST_VERSION}" \
     RUSTUP_DIST_SERVER="${RUSTUP_DIST_SERVER}" \
     RUSTUP_UPDATE_ROOT="${RUSTUP_UPDATE_ROOT}" \
+    CARGO_MIRROR_OFF="${CARGO_MIRROR_OFF}" \
     /usr/local/bin/dsh-install-rust.sh
 
 # ── 5. 启动脚本 / 健康检查 / 上游入口桥接 ──────────────────────────────

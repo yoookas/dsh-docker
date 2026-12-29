@@ -87,9 +87,10 @@ for bin in cargo rustc rustup rustfmt cargo-clippy clippy-driver; do
 done
 [ -e "${CARGO_HOME}/bin/clippy" ] && ln -sf "${CARGO_HOME}/bin/clippy" /usr/local/bin/clippy
 
-# ── Cargo 镜像源：写进 ${CARGO_HOME}/config.toml，所有项目自动走国内镜像 ──
-# 用 sparse 协议（git 协议在 rsproxy 上会被拒/超时），官方源传空即可关闭？
-# 想用官方源就删掉这个文件，或传 CARGO_MIRROR_OFF=1（见 compose 注释）。
+# ── Cargo 国内镜像源：写进 ${CARGO_HOME}/config.toml，所有项目自动走镜像 ──
+# 用 sparse 协议（git 协议在 rsproxy 上会被拒绝/超时）。
+# 官方源：构建时传 --build-arg CARGO_MIRROR_OFF=1，或删掉这个文件。
+# 注意：Cargo 不支持用环境变量做 [source] 替换，只能写配置文件。
 if [ "${CARGO_MIRROR_OFF:-0}" != '1' ]; then
   cat > "${CARGO_HOME}/config.toml" <<'CARGO_CFG'
 [source.crates-io]

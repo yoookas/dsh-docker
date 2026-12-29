@@ -52,6 +52,7 @@ services:
       # 删掉只是下次编译变慢，不会坏。
       - ./go-cache:/root/.cache/go-build
       # Cargo 的 registry/git 缓存（装在 /root/.cargo 下，sshd 会话也能直接用 rustup 默认路径）。
+      # 国内镜像源（rsproxy.cn）写在镜像里的 /root/.cargo/config.toml，这里只挂缓存、不覆盖它。
       - ./cargo-cache/registry:/root/.cargo/registry
       - ./cargo-cache/git:/root/.cargo/git
     healthcheck:
