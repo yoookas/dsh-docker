@@ -16,14 +16,14 @@
     "assets": [
       {
         "name": "dsh-devtools-0.4.0-rc.1-linux-amd64.tar.gz",
-        "size": 628775320
+        "size": 861693446
       },
       {
         "name": "dsh-devtools-0.4.0-rc.1-linux-arm64.tar.gz",
-        "size": 612421072
+        "size": 809723044
       }
     ],
-    "published_at": "2026-12-29T02:25:14Z"
+    "published_at": "2026-12-29T13:55:21Z"
   },
-  "checked_at": "2026-12-29T02:25:14Z"
+  "checked_at": "2026-12-29T13:55:21Z"
 }
