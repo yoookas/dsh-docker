@@ -73,9 +73,10 @@ docker run --rm --entrypoint sh "$IMAGE" -c '
   printf "package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"go-ok\") }\n" > main.go
   go mod init smoke >/dev/null 2>&1
   go build -o "$tmp/smoke" . && "$tmp/smoke" | grep -qx go-ok
-  rm -rf "$tmp"
+  cd /; rm -rf "$tmp"
   echo "go build 正常"
   # cargo 也只跑 version 不够：真编一个 hello 才证明工具链与链接器完整
+  # 注意先 cd / 再删目录，否则下一步 cargo 在当前目录被删后会报「无法定位工作目录」
   rtmp=$(mktemp -d)
   cargo new --bin --name smoke --vcs none "$rtmp/app" || { echo "cargo new 失败"; exit 1; }
   cd "$rtmp/app"
