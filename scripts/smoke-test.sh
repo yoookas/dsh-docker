@@ -76,9 +76,11 @@ docker run --rm --entrypoint sh "$IMAGE" -c '
   rm -rf "$tmp"
   echo "go build 正常"
   # cargo 也只跑 version 不够：真编一个 hello 才证明工具链与链接器完整
-  rtmp=$(mktemp -d); cd "$rtmp"
-  cargo init --bin --name smoke . >/dev/null 2>&1
-  cargo build --quiet && ./target/debug/smoke | grep -qx 'Hello, world!'
+  rtmp=$(mktemp -d)
+  cargo new --bin --name smoke --vcs none "$rtmp/app" || { echo "cargo new 失败"; exit 1; }
+  cd "$rtmp/app"
+  cargo build --quiet || { echo "cargo build 失败"; exit 1; }
+  ./target/debug/smoke | grep -qx 'Hello, world!' || { echo "smoke 二进制输出不符"; exit 1; }
   rm -rf "$rtmp"
   echo "cargo build 正常"
 ' || fail '镜像内置工具检查失败'
