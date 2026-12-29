@@ -50,9 +50,11 @@ trap 'rm -rf "$tmp"' EXIT INT TERM
 init="${tmp}/rustup-init"
 fetch() { # url out
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --retry 3 --connect-timeout 15 --max-time 300 -o "$2" "$1"
+    # --retry-all-errors 才会重试 SSL timeout / 连接重置这类错误
+    curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+      --connect-timeout 15 --max-time 300 -o "$2" "$1"
   elif command -v wget >/dev/null 2>&1; then
-    wget -q --tries=3 --timeout=30 -O "$2" "$1"
+    wget -q --tries=5 --timeout=30 -O "$2" "$1"
   else
     return 1
   fi
